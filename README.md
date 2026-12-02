@@ -34,63 +34,122 @@ python3 -m unittest
 
 ## Example
 
-**Create an account**
+### Create an account
 
-```
-POST /accounts
-{ "name": "Asha" }
-```
-```
-201 Created
-{ "id": "acc_5c06...", "name": "Asha", "balance": 0 }
-```
+`POST /accounts`
 
-**Add ₹100**
-
-```
-POST /accounts/acc_5c06.../deposits
-{ "amount": 10000 }
-```
-```
-201 Created
-{ "id": "txn_233d...", "type": "deposit", "to_account_id": "acc_5c06...", "amount": 10000 }
+```json
+{
+  "name": "Asha"
+}
 ```
 
-**Send ₹25 to Ravi**
+Response `201 Created`
 
-```
-POST /transfers
-{ "from_account_id": "acc_5c06...", "to_account_id": "acc_ac53...", "amount": 2500 }
-```
-```
-201 Created
-{ "id": "txn_fcb8...", "type": "transfer", "from_account_id": "acc_5c06...", "to_account_id": "acc_ac53...", "amount": 2500 }
-```
-
-**Check the balance**
-
-```
-GET /accounts/acc_5c06...
-```
-```
-200 OK
-{ "id": "acc_5c06...", "name": "Asha", "balance": 7500 }
+```json
+{
+  "id": "acc_5c06...",
+  "name": "Asha",
+  "balance": 0,
+  "created_at": "2026-12-02T16:45:10.507Z"
+}
 ```
 
-**Try to send more than you have**
+### Add ₹100
+
+`POST /accounts/acc_5c06.../deposits`
+
+```json
+{
+  "amount": 10000
+}
+```
+
+Response `201 Created`
+
+```json
+{
+  "id": "txn_233d...",
+  "type": "deposit",
+  "from_account_id": null,
+  "to_account_id": "acc_5c06...",
+  "amount": 10000,
+  "created_at": "2026-12-02T16:46:37.458Z"
+}
+```
+
+### Send ₹25 to Ravi
+
+`POST /transfers`
+
+```json
+{
+  "from_account_id": "acc_5c06...",
+  "to_account_id": "acc_ac53...",
+  "amount": 2500
+}
+```
+
+Response `201 Created`
+
+```json
+{
+  "id": "txn_fcb8...",
+  "type": "transfer",
+  "from_account_id": "acc_5c06...",
+  "to_account_id": "acc_ac53...",
+  "amount": 2500,
+  "created_at": "2026-12-02T16:50:57.658Z"
+}
+```
+
+### Check the balance
+
+`GET /accounts/acc_5c06...`
+
+Response `200 OK`
+
+```json
+{
+  "id": "acc_5c06...",
+  "name": "Asha",
+  "balance": 14701,
+  "created_at": "2026-12-02T16:45:10.507Z"
+}
+```
+
+### Try to send more than you have
+
+`POST /transfers`
+
+```json
+{
+  "from_account_id": "acc_ac53...",
+  "to_account_id": "acc_5c06...",
+  "amount": 999999
+}
+```
+
+Response `409 Conflict`
+
+```json
+{
+  "error": {
+    "code": "insufficient_funds",
+    "message": "account acc_ac53... has 5299 paise and cannot send 999999"
+  }
+}
+```
+
+### Send the same request twice
+
+Add an `Idempotency-Key` header:
 
 ```
-POST /transfers
-{ "from_account_id": "acc_ac53...", "to_account_id": "acc_5c06...", "amount": 999999 }
-```
-```
-409 Conflict
-{ "error": { "code": "insufficient_funds", "message": "account acc_ac53... has 2500 paise and cannot send 999999" } }
+Idempotency-Key: order-1
 ```
 
-**Sending the same request twice**
-
-Add an `Idempotency-Key` header to a request. If a request with the same key comes again, the money moves only once and you get the first response back.
+If a request with the same key comes again, the money moves only once. You get the first response back, with the header `Idempotent-Replayed: true`.
 
 You can find all of these requests in `postman/wallet-api.postman_collection.json`.
 
