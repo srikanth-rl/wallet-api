@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: wallet-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
