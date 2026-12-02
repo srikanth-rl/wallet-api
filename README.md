@@ -14,7 +14,7 @@ python3 -m wallet
 
 Runs at `http://localhost:8000`. Data is saved in `wallet.db`, so it's still there after a restart.
 
-Live demo: https://YOUR-SERVICE.onrender.com (free plan, so the first request can take a minute to wake up)
+Live demo: https://wallet.srikanthr.in (free plan, so the first request can take a minute to wake up)
 
 ## Test
 
